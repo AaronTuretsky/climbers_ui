@@ -1,44 +1,42 @@
-import React, { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { DataGrid } from '@mui/x-data-grid';
 import Box from '@mui/material/Box';
+import { BoulderService } from "./services/boulder-service";
+import type { Boulder } from "./api/boulder";
+import { Snackbar } from "@mui/material";
+import { Alert } from '@mui/material';
 
 const App = () => {
 
-    const [rows, setRows] = useState(null);
+    const [rows, setRows] = useState<Boulder[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
 
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarMessage, setSnackbarMessage] = useState('');
-    const [snackbarSeverity, setSnackbarSeverity] = useState('info')
 
     const columns = [
-        {
-          field: 'Wall',
-          color: 'Color',
-          climbNumber: 'Climb Number',
-          grade: 'Grade',
-          vote: 'Vote',
-        },
+        { field: 'Wall' },
+        { field: 'Color' },
+        { field: 'Climb Number' },
+        { field: 'Grade' },
+        { field: 'Set Date' },
+        { field: 'Remove Date' }
     ]
 
     useLayoutEffect(() => {
         const fetchData = async () => {
             try {
-                const result = await BoulderService.getBoulders();
-                setRows(result);
+                const result: Boulder[] = await BoulderService.fetchBoulders();
+                setRows(result)
             } catch (error) {
                 setSnackbarMessage('An error please try again later.')
-                setSnackbarSeverity('error')
                 setSnackbarOpen(true);
             } finally {
                 setLoading(false);
             }
         }
+        fetchData();
     }, []);
-
-
-
 
     return (
         <Box sx={{ height: 400, width: '100%' }}>
@@ -54,7 +52,6 @@ const App = () => {
                 }}
                 pageSizeOptions={[15]}
                 loading={loading}
-                error={error}
                 slotProps={{
                     loadingOverlay: {
                         variant: 'skeleton',
@@ -62,14 +59,15 @@ const App = () => {
                     },
                 }}
             />
+            {/* TODO : Convert to custom error overlay */}
             <Snackbar
                 open={snackbarOpen}
                 autoHideDuration={6000}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} // Position the snackbar
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
             >
-                <MuiAlert severity={snackbarSeverity}>
+                <Alert severity="error">
                     {snackbarMessage}
-                </MuiAlert>
+                </Alert>
             </Snackbar>
         </Box>
     );
